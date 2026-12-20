@@ -1,0 +1,31 @@
+name: pass
+on:
+  push:
+    branches: [requests]
+    paths: ['req/**']
+permissions:
+  contents: write
+concurrency:
+  group: pass
+  cancel-in-progress: false
+jobs:
+  mint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: requests
+          fetch-depth: 1
+      - name: Mint one-hour Google Ads passes for open requests
+        env:
+          GADS_KEY_JSON: ${{ secrets.GADS_KEY_JSON }}
+        run: python3 tools/mint.py
+      - name: Return encrypted passes
+        run: |
+          git config user.name "pass-bot"
+          git config user.email "pass-bot@users.noreply.github.com"
+          git add resp || true
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -m "passes"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin requests && git push -q origin HEAD:requests && break; sleep 3; done
