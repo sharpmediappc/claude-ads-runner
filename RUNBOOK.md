@@ -52,7 +52,7 @@ Example: Turbo alerted $300 with 0 conversions -> CallRail shows 2 first-time ca
 A check-up with nothing wrong still writes one row: "All accounts - no issues" with the key numbers. If a run cannot reach something (folder, sign-in), log that too.
 
 ## Call tracking per client (Adir, Dec 19)
-- CallRail: Deluxe, Premium, Turbo (account 856364567), ADL, Go Chimney and Go Air Ducts (Go Air Ducts Group account), AMOR (Jackey's key solution account, company AMOR air duct), GM Acoustic.
+- CallRail: Sunny, Deluxe, Premium, Turbo (account 856364567), ADL, Go Chimney and Go Air Ducts (Go Air Ducts Group account), AMOR (Jackey's key solution account, company AMOR air duct), GM Acoustic.
 - CTM: the rest (Melikson/Leaders/Liem/Tip Top in Main 411316; Eco-Safe, Organic Choice, Certified Green, BFresh in Rabbani 411313; others in their own accounts).
 
 ## Cloud toolkit (Dec 19) - use this first, the Mac folder is the backup
@@ -61,3 +61,9 @@ Google Ads API without the Mac: repo sharpmediappc/claude-ads-runner (branch `re
 - Use: `cd /home/claude/claude-ads-runner/tools && python3 -c "from gads import *; t=token(); ..."` (same token/call/q helpers as the Mac gads.py).
 - token() asks GitHub for a 1-hour pass (about 30-60 s the first time, then cached in /tmp for the rest of the run). The key stays in the GitHub secret GADS_KEY_JSON; never copy it anywhere.
 - If the pass does not arrive in 4 minutes, fall back to the Mac toolkit (~/mnt/claude-ads-key./toolkit) and log it in Check log.
+
+## CTM and CallRail through GitHub (Dec 19) - READ ONLY
+- `from cloudpass import lookup; r = lookup(ctm=['accounts/<id>/calls.json?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD&per_page=150'], callrail=['a/<account_id>/calls.json?date_range=today&fields=first_call'])`
+- Batch every path you need into ONE lookup call (each call waits ~20-40 s). Only GET; never change anything in CTM or CallRail.
+- CTM agency key covers all 30 CTM accounts (agency 411307). CallRail key: secret CALLRAIL_API_KEY (when Adir adds it).
+- Use these to verify calls before saying "0 conversions" (Google lags 1-3 h).
