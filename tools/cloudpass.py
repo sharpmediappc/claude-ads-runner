@@ -15,7 +15,7 @@ def get_pass(timeout=240):
     d = tempfile.mkdtemp(); priv, pub = d + '/k', d + '/k.pub'
     subprocess.run(['openssl', 'genpkey', '-algorithm', 'RSA', '-pkeyopt', 'rsa_keygen_bits:2048', '-out', priv], check=True, capture_output=True)
     subprocess.run(['openssl', 'pkey', '-in', priv, '-pubout', '-out', pub], check=True, capture_output=True)
-    git('fetch', '-q', '--depth=1', 'origin', 'requests'); git('checkout', '-q', '-B', 'requests', 'origin/requests')
+    git('fetch', '-q', '--depth=1', 'origin', '+requests:refs/remotes/origin/requests'); git('checkout', '-q', '-B', 'requests', 'origin/requests')
     os.makedirs(REPO + '/req', exist_ok=True)
     open(REPO + f'/req/{rid}.pub', 'w').write(open(pub).read())
     git('add', f'req/{rid}.pub'); git('-c', 'user.name=claude', '-c', 'user.email=claude@users.noreply.github.com', 'commit', '-qm', f'request {rid}')
@@ -25,7 +25,7 @@ def get_pass(timeout=240):
     t0 = time.time(); f = REPO + f'/resp/{rid}.json'
     while time.time() - t0 < timeout:
         time.sleep(8)
-        git('fetch', '-q', '--depth=1', 'origin', 'requests', check=False)
+        git('fetch', '-q', '--depth=1', 'origin', '+requests:refs/remotes/origin/requests', check=False)
         r = git('show', f'origin/requests:resp/{rid}.json', check=False)
         if r.returncode == 0:
             j = json.loads(r.stdout)
