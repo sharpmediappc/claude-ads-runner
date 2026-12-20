@@ -21,6 +21,12 @@ jobs:
         env:
           GADS_KEY_JSON: ${{ secrets.GADS_KEY_JSON }}
         run: python3 tools/mint.py
+      - name: Read-only CTM / CallRail lookups for open requests
+        env:
+          CTM_ACCESS_KEY: ${{ secrets.CTM_ACCESS_KEY }}
+          CTM_SECRET_KEY: ${{ secrets.CTM_SECRET_KEY }}
+          CALLRAIL_API_KEY: ${{ secrets.CALLRAIL_API_KEY }}
+        run: python3 tools/fetchproxy.py
       - name: Return encrypted passes
         run: |
           git config user.name "pass-bot"
