@@ -1,10 +1,14 @@
 # Runs on GitHub only. For each req/<id>.json ({"pub": PEM, "ctm": [paths], "callrail": [paths]}),
-# does READ-ONLY GET calls with the sealed CTM / CallRail keys and returns the
+# does GET calls (and approved changes) with the sealed CTM / CallRail keys and returns the
 # results encrypted for the requester (resp/<id>.json). Keys never leave GitHub.
 import json, os, glob, base64, subprocess, tempfile, urllib.request, urllib.error
-def get(url, headers):
+def get(url, headers, method='GET', body=None):
     try:
-        r = urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60)
+        h = dict(headers)
+        data = None
+        if body is not None:
+            data = json.dumps(body).encode(); h['Content-Type'] = 'application/json'
+        r = urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h, method=method), timeout=60)
         return {'status': r.status, 'body': json.load(r)}
     except urllib.error.HTTPError as e:
         return {'status': e.code, 'body': e.read().decode()[:2000]}
@@ -29,4 +33,14 @@ for p in glob.glob('req/*.json'):
     for path in r.get('callrail', []):
         if not cr: res['callrail'][path] = {'status': 0, 'body': 'CallRail key not set'}; continue
         res['callrail'][path] = get('https://api.callrail.com/v3/' + path.lstrip('/'), {'Authorization': f'Token token="{cr}"'})
+    # Changes: only when the request says who approved it (Adir). Logged in the action log.
+    for w in r.get('writes', []):
+        k = '%s %s %s' % (w['system'], w['method'], w['path'])
+        if not w.get('approved_by'): res.setdefault('writes', {})[k] = {'status': 0, 'body': 'refused: no approved_by'}; continue
+        print('WRITE', k, 'approved_by', w['approved_by'])
+        if w['system'] == 'ctm' and ck:
+            auth = 'Basic ' + base64.b64encode(f'{ck}:{cs}'.encode()).decode()
+            res.setdefault('writes', {})[k] = get('https://api.calltrackingmetrics.com/api/v1/' + w['path'].lstrip('/'), {'Authorization': auth}, w['method'], w.get('body'))
+        elif w['system'] == 'callrail' and cr:
+            res.setdefault('writes', {})[k] = get('https://api.callrail.com/v3/' + w['path'].lstrip('/'), {'Authorization': f'Token token="{cr}"'}, w['method'], w.get('body'))
     json.dump(seal(json.dumps(res), r['pub']), open(out, 'w')); print('results ready for', rid)

@@ -67,3 +67,4 @@ Google Ads API without the Mac: repo sharpmediappc/claude-ads-runner (branch `re
 - Batch every path you need into ONE lookup call (each call waits ~20-40 s). Only GET; never change anything in CTM or CallRail.
 - CTM agency key covers all 30 CTM accounts (agency 411307). CallRail key: secret CALLRAIL_API_KEY (when Adir adds it).
 - Use these to verify calls before saying "0 conversions" (Google lags 1-3 h).
+- Changes are possible (Adir gave write access in CTM and CallRail, Dec 19) but ONLY when Adir asks or approves: lookup(writes=[{'system':'ctm'|'callrail','method':'POST'|'PUT'|'DELETE','path':'...','body':{...},'approved_by':'Adir <date>: <what he said>'}]). Requests without approved_by are refused. Log every change in Change log and Client activity.
