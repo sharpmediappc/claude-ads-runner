@@ -60,7 +60,7 @@ Google Ads API without the Mac: repo sharpmediappc/claude-ads-runner (branch `re
 - Clone: `git clone --depth 1 -b requests https://github.com/sharpmediappc/claude-ads-runner /home/claude/claude-ads-runner`
 - Use: `cd /home/claude/claude-ads-runner/tools && python3 -c "from gads import *; t=token(); ..."` (same token/call/q helpers as the Mac gads.py).
 - token() asks GitHub for a 1-hour pass (about 30-60 s the first time, then cached in /tmp for the rest of the run). The key stays in the GitHub secret GADS_KEY_JSON; never copy it anywhere.
-- If the pass does not arrive in 4 minutes, fall back to the Mac toolkit (~/mnt/claude-ads-key./toolkit) and log it in Check log.
+- If the pass does not arrive in 4 minutes, retry once. If it still fails, log it in Check log as a FAILED run (no account data read) and email Adir. (Since Dec 20 the scheduled tasks run in the cloud and use only this path; the Mac key file is no longer used.)
 
 ## CTM and CallRail through GitHub (Dec 19) - READ ONLY
 - `from cloudpass import lookup; r = lookup(ctm=['accounts/<id>/calls.json?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD&per_page=150'], callrail=['a/<account_id>/calls.json?date_range=today&fields=first_call'])`
@@ -68,3 +68,7 @@ Google Ads API without the Mac: repo sharpmediappc/claude-ads-runner (branch `re
 - CTM agency key covers all 30 CTM accounts (agency 411307). CallRail key: secret CALLRAIL_API_KEY (when Adir adds it).
 - Use these to verify calls before saying "0 conversions" (Google lags 1-3 h).
 - Changes are possible (Adir gave write access in CTM and CallRail, Dec 19) but ONLY when Adir asks or approves: lookup(writes=[{'system':'ctm'|'callrail','method':'POST'|'PUT'|'DELETE','path':'...','body':{...},'approved_by':'Adir <date>: <what he said>'}]). Requests without approved_by are refused. Log every change in Change log and Client activity.
+
+## Heartbeat = accounts actually read (Dec 20)
+- A run only counts as working if it actually read Google Ads data. In every scheduled run, record in Check log: accounts expected vs accounts read (e.g. "26/26 read").
+- If fewer than all accounts were read (no token, API error, CTM/CallRail timeout), the Check log row says FAILED or PARTIAL, names what failed, and Adir gets an email with subject "Claude check-up FAILED: <reason>". Never write "script is running" as proof that monitoring works; the 7:43 AM email only proves the Google Ads script ran.
